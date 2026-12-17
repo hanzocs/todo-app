@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: taskly
+    runtime: python
+    buildCommand: "pip install -r requirements.txt && npm ci && npm run build"
+    startCommand: "gunicorn app:app"
+    envVars:
+      - key: VITE_API_URL
+        value: /api
+      - key: DB_PATH
+        value: /data/taskly.db
+    disk:
+      name: taskly-data
+      mountPath: /data
+      sizeGB: 1
