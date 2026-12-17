@@ -12,7 +12,17 @@ from flask import Flask, request, jsonify, send_from_directory, send_file
 
 BASE_DIR  = Path(__file__).parent          # to-do/
 DIST_DIR  = BASE_DIR / "dist"              # to-do/dist/  (build natijasi)
-DB_PATH   = os.environ.get("DB_PATH", str(BASE_DIR / "taskly.db"))
+def _resolve_db_path() -> str:
+    raw = os.environ.get("DB_PATH", "")
+    if raw:
+        try:
+            os.makedirs(os.path.dirname(os.path.abspath(raw)) or ".", exist_ok=True)
+            return raw
+        except (PermissionError, OSError):
+            pass
+    return str(BASE_DIR / "taskly.db")
+
+DB_PATH = _resolve_db_path()
 PORT      = int(os.environ.get("PORT", 3001))
 
 # ─── Frontend build ───────────────────────────────────────────────────────────
@@ -42,9 +52,6 @@ app = Flask(__name__, static_folder=None)   # o'zimiz boshqaramiz
 # ─── DB ───────────────────────────────────────────────────────────────────────
 
 def get_db():
-    # DB papkasi yo'q bo'lsa yaratamiz (Render /data disk yoki boshqa path)
-    db_dir = os.path.dirname(os.path.abspath(DB_PATH))
-    os.makedirs(db_dir, exist_ok=True)
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA journal_mode=WAL")
