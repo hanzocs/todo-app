@@ -42,6 +42,9 @@ app = Flask(__name__, static_folder=None)   # o'zimiz boshqaramiz
 # ─── DB ───────────────────────────────────────────────────────────────────────
 
 def get_db():
+    # DB papkasi yo'q bo'lsa yaratamiz (Render /data disk yoki boshqa path)
+    db_dir = os.path.dirname(os.path.abspath(DB_PATH))
+    os.makedirs(db_dir, exist_ok=True)
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA journal_mode=WAL")
