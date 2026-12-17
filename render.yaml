@@ -7,9 +7,3 @@ services:
     envVars:
       - key: VITE_API_URL
         value: /api
-      - key: DB_PATH
-        value: /data/taskly.db
-    disk:
-      name: taskly-data
-      mountPath: /data
-      sizeGB: 1
